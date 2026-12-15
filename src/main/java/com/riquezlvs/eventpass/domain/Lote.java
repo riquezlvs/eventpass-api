@@ -9,6 +9,18 @@ public class Lote {
     private int quantidadeTotal;
     private int quantidadeDisponivel;
 
+    public BigDecimal getPreco() {
+        return preco;
+    }
+
+    public int getQuantidadeDisponivel() {
+        return quantidadeDisponivel;
+    }
+
+    public int getQuantidadeTotal() {
+        return quantidadeTotal;
+    }
+
     public void baixarEstoque(int quantidade){
         if (quantidade <= 0){
             throw new IllegalArgumentException("Quantidade deve ser maior que zero");

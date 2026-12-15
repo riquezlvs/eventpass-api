@@ -1,6 +1,10 @@
 package com.riquezlvs.eventpass.domain;
 
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Evento {
@@ -8,6 +12,38 @@ public class Evento {
     private String nome;
     private String cidade;
     private LocalDateTime dataHora;
-    private List<Lote> lotes;
+    private List<Lote> lotes = new ArrayList<>();
+
+    public Evento(Long id, String nome, String cidade, LocalDateTime dataHora) {
+        this.id = id;
+        this.nome = nome;
+        this.cidade = cidade;
+        this.dataHora = dataHora;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getCidade() {
+        return cidade;
+    }
+
+    public LocalDateTime getDataHora() {
+        return dataHora;
+    }
+
+    public List<Lote> getLotes() {
+        return this.lotes;
+    }
+
+    public void adicionarLote(Lote lote) {
+        this.lotes.add(lote);
+    }
+
 
 }
