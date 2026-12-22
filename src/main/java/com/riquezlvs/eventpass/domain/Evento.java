@@ -1,5 +1,6 @@
 package com.riquezlvs.eventpass.domain;
 
+import com.riquezlvs.eventpass.domain.exception.EventoEncerradoException;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 
@@ -42,8 +43,14 @@ public class Evento {
     }
 
     public void adicionarLote(Lote lote) {
+        validarSeEstaAberto();
         this.lotes.add(lote);
     }
 
+    public void validarSeEstaAberto(){
+        if (this.dataHora.isBefore(LocalDateTime.now())){
+            throw new EventoEncerradoException("Evento já encerrado.");
+        }
+    }
 
 }

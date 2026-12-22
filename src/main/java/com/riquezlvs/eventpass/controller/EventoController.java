@@ -1,9 +1,7 @@
 package com.riquezlvs.eventpass.controller;
 
 import com.riquezlvs.eventpass.domain.Evento;
-import com.riquezlvs.eventpass.dto.CriarEventoRequest;
-import com.riquezlvs.eventpass.dto.EventoResponse;
-import com.riquezlvs.eventpass.dto.MetricasEventoResponse;
+import com.riquezlvs.eventpass.dto.*;
 import com.riquezlvs.eventpass.service.EventoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -44,5 +42,11 @@ public class EventoController {
     @GetMapping("/{id}/metricas")
     public ResponseEntity<MetricasEventoResponse> buscarMetricas(@PathVariable Long id){
         return ResponseEntity.ok(eventoService.calcularMetricas(id));
+    }
+
+    @PostMapping("/{id}/lotes")
+    public ResponseEntity<LoteResponse> adicionarLote(@PathVariable Long id, @RequestBody @Valid CriarLoteRequest request){
+        LoteResponse response = eventoService.cadastrarLote(id, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

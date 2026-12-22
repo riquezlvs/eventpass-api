@@ -2,10 +2,8 @@ package com.riquezlvs.eventpass.service;
 
 import com.riquezlvs.eventpass.domain.Evento;
 import com.riquezlvs.eventpass.domain.Lote;
-import com.riquezlvs.eventpass.dto.CriarEventoRequest;
-import com.riquezlvs.eventpass.dto.EventoResponse;
-import com.riquezlvs.eventpass.dto.MetricasEventoResponse;
-import jakarta.validation.constraints.NotNull;
+import com.riquezlvs.eventpass.domain.exception.EventoNaoEncontradoException;
+import com.riquezlvs.eventpass.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,6 +17,8 @@ import java.util.concurrent.atomic.AtomicLong;
 public class EventoService {
     private final List<Evento> eventos = new ArrayList<>();
     private final AtomicLong geradorId = new AtomicLong(1);
+    private final AtomicLong geradorIdLote = new AtomicLong(1);
+
 
     public EventoResponse cadastrar(CriarEventoRequest request){
         Long novoId = geradorId.getAndIncrement();
@@ -35,11 +35,26 @@ public class EventoService {
         return EventoResponse.from(evento);
     }
 
+    public LoteResponse cadastrarLote(Long eventoId, CriarLoteRequest request){
+        Evento evento = buscarPorId(eventoId);
+        evento.validarSeEstaAberto();
+
+        Lote lote = new Lote(
+                geradorIdLote.getAndIncrement(),
+                request.nome(),
+                request.preco(),
+                request.quantidadeTotal()
+        );
+        evento.adicionarLote(lote);
+
+        return LoteResponse.from(lote);
+    }
+
     public Evento buscarPorId(Long eventoId){
         return eventos.stream()
                 .filter(e -> e.getId().equals(eventoId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado: " + eventoId));
+                .orElseThrow(() -> new EventoNaoEncontradoException(eventoId));
     }
 
     public List<EventoResponse> listarFuturos(String cidade) {
