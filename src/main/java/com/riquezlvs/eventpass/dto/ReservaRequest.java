@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public record ReservarRequest(
+public record ReservaRequest(
         @NotNull Long eventoId,
         @NotNull Long loteId,
         @Min(1) int quantidade,

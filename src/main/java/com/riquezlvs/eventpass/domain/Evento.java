@@ -1,6 +1,7 @@
 package com.riquezlvs.eventpass.domain;
 
 import com.riquezlvs.eventpass.domain.exception.EventoEncerradoException;
+import com.riquezlvs.eventpass.domain.exception.LoteNaoEncontradoException;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 
@@ -53,4 +54,10 @@ public class Evento {
         }
     }
 
+    public Lote buscarLotePorId(Long loteId){
+        return this.lotes.stream()
+                .filter(l -> l.getId().equals(loteId))
+                .findFirst()
+                .orElseThrow(() -> new LoteNaoEncontradoException("Não foi possivel encontrar o lote: " + this.getNome()));
+    }
 }

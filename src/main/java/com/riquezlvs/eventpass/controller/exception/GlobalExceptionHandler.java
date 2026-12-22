@@ -1,9 +1,6 @@
 package com.riquezlvs.eventpass.controller.exception;
 
-import com.riquezlvs.eventpass.domain.exception.EventoEncerradoException;
-import com.riquezlvs.eventpass.domain.exception.EventoNaoEncontradoException;
-import com.riquezlvs.eventpass.domain.exception.LoteEsgotadoException;
-import com.riquezlvs.eventpass.domain.exception.RegraDeNegocioException;
+import com.riquezlvs.eventpass.domain.exception.*;
 import com.riquezlvs.eventpass.dto.ApiErrorResponse;
 import com.riquezlvs.eventpass.dto.CampoInvalido;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,6 +56,14 @@ public class GlobalExceptionHandler {
             EventoEncerradoException ex,
             HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, "Evento encerrado", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(LoteNaoEncontradoException.class)
+    public ResponseEntity<ApiErrorResponse> handleLoteNaoEncontrado(
+            LoteNaoEncontradoException ex,
+            HttpServletRequest request
+    ){
+        return buildErrorResponse(HttpStatus.NOT_FOUND, "Lote não foi encontrado", ex.getMessage(), request);
     }
 
     // Sobrecarga para erros sem lista de campos (404, 409, 422)
