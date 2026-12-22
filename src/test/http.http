@@ -1,0 +1,93 @@
+@baseUrl = http://localhost:8080
+
+### 1. [SETUP] Cadastrar evento futuro (201 Created -> id: 1)
+POST {{baseUrl}}/eventos
+Content-Type: application/json
+
+{
+  "nome": "EventPass Summit 2027",
+  "cidade": "São Paulo",
+  "dataHora": "2027-07-15T20:00:00"
+}
+
+### 2. [SETUP] Cadastrar lote com 4 ingressos (201 Created -> id: 1)
+POST {{baseUrl}}/eventos/1/lotes
+Content-Type: application/json
+
+{
+  "nome": "1º Lote - Pista",
+  "preco": 150.00,
+  "quantidadeTotal": 4
+}
+
+### 3. [CHECK] Conferir métricas antes da reserva (200 OK -> 4 disponíveis, R$ 600.00)
+GET {{baseUrl}}/eventos/1/metricas
+
+### 4. [SUCESSO - 201] Reservar 2 ingressos (valorTotal: 300.00, restam 2)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": 1,
+  "loteId": 1,
+  "cpfComprador": "12345678901",
+  "quantidade": 2
+}
+
+### 5. [CHECK] Conferir métricas após a reserva (200 OK -> 2 disponíveis, R$ 300.00)
+GET {{baseUrl}}/eventos/1/metricas
+
+### 6. [ERRO - 400] Campos inválidos no @Valid (MethodArgumentNotValidException)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": null,
+  "loteId": 1,
+  "cpfComprador": "",
+  "quantidade": 0
+}
+
+### 7. [ERRO - 404] Evento inexistente (EventoNaoEncontradoException)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": 999,
+  "loteId": 1,
+  "cpfComprador": "12345678901",
+  "quantidade": 1
+}
+
+### 8. [ERRO - 422] Excedeu o limite máximo por pedido (ValidadorLimiteIngressos)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": 1,
+  "loteId": 1,
+  "cpfComprador": "12345678901",
+  "quantidade": 6
+}
+
+### 9. [ERRO - 409] Estoque insuficiente (ValidadorEstoqueDisponivel -> restam 2, pedindo 3)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": 1,
+  "loteId": 1,
+  "cpfComprador": "12345678901",
+  "quantidade": 3
+}
+
+### 10. [SUCESSO - 201] Comprar exatamente os 2 últimos ingressos (valida o ajuste > vs >=)
+POST {{baseUrl}}/reservas
+Content-Type: application/json
+
+{
+  "eventoId": 1,
+  "loteId": 1,
+  "cpfComprador": "98765432100",
+  "quantidade": 2
+}
